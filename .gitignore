@@ -1,0 +1,6 @@
+# data are available from the authors on request (see data/README.md)
+data/*.csv
+results/
+figures/
+.venv/
+__pycache__/
