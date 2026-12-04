@@ -1,8 +1,8 @@
-"""Step 7: Supplementary Table S1 and other numbers quoted in the text
-(needs step 3).
+"""Step 7: numbers quoted in the text that are not misalignment
+effects (needs step 3). The misalignment effects themselves are in
+results/estimates.csv, written by step 3.
 
-Output: results/tableS1_estimates.tex (LaTeX tabular),
-        results/numbers_in_text.csv
+Output: results/numbers_in_text.csv
 """
 
 import arviz as az
@@ -10,37 +10,6 @@ import numpy as np
 import pandas as pd
 
 from model import RESULTS, draws, effect_curves, load_data, percent
-
-TITLE = {"time": "Completion time", "drops": "Ring drops",
-         "cipl": "CIPL", "ciap": "CIAP"}
-EFFECTS = ["Average", "X", "Y", "Z"]
-QUANTITIES = ["Initial cost", "Learning difference",
-              "Difference on trial 10"]
-
-
-def num(v):
-    v = round(v) + 0  # + 0 turns -0 into 0
-    return f"$-${-v}" if v < 0 else str(v)
-
-
-# ---------------------------------------------------- Table S1
-e = pd.read_csv(RESULTS / "estimates.csv").set_index(
-    ["outcome", "effect", "quantity"])
-lines = [r"\begin{tabular}{lcccc}", r"\toprule",
-         r" & Average & $x$-axis & $y$-axis & $z$-axis \\", r"\midrule"]
-for i, (outcome, title) in enumerate(TITLE.items()):
-    if i:
-        lines.append(r"\midrule")
-    lines.append(rf"\multicolumn{{5}}{{l}}{{\textit{{{title}}}}} \\")
-    for quantity in QUANTITIES:
-        rows = [e.loc[(outcome, eff, quantity)] for eff in EFFECTS]
-        lines.append(quantity + "".join(
-            f" & {num(r['median'])} [{num(r.ci90_lo)}, {num(r.ci90_hi)}]"
-            for r in rows) + r" \\")
-        lines.append("".join(f" & {r.p_pos:.2f}" for r in rows)
-                     + r" \\[2pt]")
-lines += [r"\bottomrule", r"\end{tabular}"]
-(RESULTS / "tableS1_estimates.tex").write_text("\n".join(lines) + "\n")
 
 # --------------------------------------------- numbers in the text
 numbers = []

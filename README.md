@@ -44,7 +44,7 @@ Run the scripts in order with `uv run python <script>`. Results go to
 | `4_curve_shape.py`       | `curve_shape_loo.csv`, `curve_shape_estimates.csv` | Suppl. Methods: learning-curve shape; Fig. S4 | 1.5 min |
 | `5_prior_sensitivity.py` | `prior_sensitivity.csv`                           | Suppl. Methods: prior sensitivity; Fig. S5 | 4 min |
 | `6_figures.py`           | `fig2_results`, `figS1_paths` ... `figS5_prior_sensitivity` (PDF and PNG) | Fig. 2, Figs. S1-S5 | 30 s |
-| `7_tables.py`            | `tableS1_estimates.tex`, `numbers_in_text.csv`    | Table S1; numbers quoted in Results | 5 s |
+| `7_numbers.py`           | `numbers_in_text.csv`                             | other numbers quoted in the text | 5 s |
 
 Steps 3-7 reproduce every result in the main text; steps 1, 2, 4 and 5
 are the checks reported in the Supplementary Methods. Step 6 needs
@@ -57,4 +57,7 @@ package versions.
 - `model.py`: data loading, the models, and the summaries of the
   misalignment effects (initial cost, learning difference, difference
   on trial 10, all as % relative to aligned).
-- `1_...py` to `7_...py`: the analysis steps above.
+- `1_...py` to `7_numbers.py`: the analysis steps above.
+- `results/estimates.csv`: every misalignment effect reported in the
+  paper (median, 50% and 90% credible intervals, P(>0), as % vs
+  aligned), included so the numbers can be checked without the data.
