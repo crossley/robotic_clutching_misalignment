@@ -343,36 +343,51 @@ def curve_shape_figure():
 
 
 def prior_figure():
+    """Every effect (average and each direction) under each prior
+    variant: colour = effect, marker = variant, baseline filled."""
     p = pd.read_csv(RESULTS / "prior_sensitivity.csv")
-    p = p[p.effect == "Average"].assign(row=lambda x: x["variant"])
-    rows = ["baseline", "wider", "narrower", "weak pooling",
-            "neutral learning"]
-    labels = ["baseline priors", "effect priors doubled",
-              "effect priors halved", "weak pooling",
-              "neutral learning prior"]
-    fig, axes = plt.subplots(2, 4, figsize=(7.2, 4.2), sharey=True)
-    fig.subplots_adjust(left=0.17, right=0.98, top=0.86, bottom=0.11,
-                        hspace=0.95, wspace=0.18)
+    variants = [("baseline", "baseline priors", "o"),
+                ("wider", "effect priors doubled", "^"),
+                ("narrower", "effect priors halved", "v"),
+                ("weak pooling", "weak pooling", "D"),
+                ("neutral learning", "neutral learning prior", "s")]
+    gap = len(variants) + 1.5
+    fig, axes = plt.subplots(2, 4, figsize=(7.2, 6.0), sharey=True)
+    fig.subplots_adjust(left=0.15, right=0.98, top=0.88, bottom=0.14,
+                        hspace=0.55, wspace=0.18)
     for r, quantity in enumerate(QUANTITIES):
         for c, outcome in enumerate(OUTCOMES):
             ax = axes[r, c]
-            letter(ax, "abcdefgh"[4 * r + c], dx=-0.62 if c == 0 else -0.1)
+            letter(ax, "abcdefgh"[4 * r + c], dx=-0.55 if c == 0 else -0.1)
             table = p[(p.outcome == outcome) & (p.quantity == quantity)]
-            for i, row in enumerate(rows):
-                x = table[table.row == row].iloc[0]
-                ax.hlines(-i, x.ci90_lo, x.ci90_hi, color="black", lw=0.9)
-                ax.plot(x["median"], -i, "o", color="black", ms=3.2,
-                        mew=0.7, mfc="black" if row == "baseline"
-                        else "white")
+            for i, effect in enumerate(EFFECTS):
+                for k, (variant, _, marker) in enumerate(variants):
+                    x = table[(table.effect == effect)
+                              & (table.variant == variant)].iloc[0]
+                    y = -(i * gap + k)
+                    ax.hlines(y, x.ci90_lo, x.ci90_hi, color=COLOR[effect],
+                              lw=0.8)
+                    ax.plot(x["median"], y, marker, color=COLOR[effect],
+                            ms=3, mew=0.7, mfc=COLOR[effect] if k == 0
+                            else "white")
             ax.axvline(0, **ZERO)
-            ax.set_yticks(-np.arange(len(rows)), labels)
+            ax.set_yticks(-(np.arange(len(EFFECTS)) * gap
+                            + (len(variants) - 1) / 2),
+                          [LABEL[e].replace(" misaligned", "\nmisaligned")
+                           .replace(" misalignment", "\nmisalignment")
+                           for e in EFFECTS])
             ax.tick_params(axis="y", length=0)
             ax.spines["left"].set_visible(False)
+            ax.set_xlim(*XLIM[outcome])
             ax.set_xlabel("% vs aligned")
             ax.set_title(TITLE[outcome])
         top = axes[r, 0].get_position().y1
-        fig.text(0.01, top + 0.085, quantity, fontsize=8,
-                 fontweight="bold")
+        fig.text(0.01, top + 0.075, quantity, fontsize=8, fontweight="bold")
+    fig.legend([plt.Line2D([], [], color="0.3", marker=m, ms=3.5, lw=0.8,
+                           mew=0.7, mfc="0.3" if k == 0 else "white")
+                for k, (_, _, m) in enumerate(variants)],
+               [lab for _, lab, _ in variants], loc="lower center",
+               ncol=5, frameon=False, fontsize=6.3)
     save(fig, "figS5_prior_sensitivity")
 
 
